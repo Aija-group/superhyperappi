@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C8BFD9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17141E" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Makrokori – reseptikirja fitnesskansalle: makrot, viikkosuunnitelma ja kauppoja vertaileva ostoslista. Demo.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Makrokori</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: a phone (390×844) centred on a lavender stage; on phones the app fills the screen.
+   One typeface (Outfit) in three weights, large light display headings, pastel tinted cards,
+   a floating dark pill for navigation, bottom sheets for detail. */
+:root{
+  --stage:#C8BFD9; --bezel:#1C1A21; --app:#F5F3F7; --ink:#1D1B22; --muted:#7B7686; --line:#E6E2EC;
+  --card:#E6E0F0; --card-2:#F4E1E4; --card-3:#DDEBE3; --card-4:#F0E7D6; --chip:#FFFFFF;
+  --accent:#8A7AC6; --good:#3E9C6D; --warn:#C8941C; --bad:#C94F46;
+  --font:"Outfit","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage:#17141E; --bezel:#2A2633; --app:#201C28; --ink:#F1ECF6; --muted:#9D97A8; --line:#332E3D;
+    --card:#2F2941; --card-2:#3B2C33; --card-3:#273530; --card-4:#39332A; --chip:#2B2634;
+    --accent:#A99BDC; --good:#5FBF8C; --warn:#E0B04A; --bad:#E0776D; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --stage:#17141E; --bezel:#2A2633; --app:#201C28; --ink:#F1ECF6; --muted:#9D97A8; --line:#332E3D;
+  --card:#2F2941; --card-2:#3B2C33; --card-3:#273530; --card-4:#39332A; --chip:#2B2634;
+  --accent:#A99BDC; --good:#5FBF8C; --warn:#E0B04A; --bad:#E0776D; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--stage)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+input,select{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:300;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:2.15rem}
+h2{font-size:1.6rem}
+h3{font-size:1.25rem;font-weight:400}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.stage{height:100%;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.phone{position:relative;width:390px;height:844px;max-height:100%;background:var(--bezel);border-radius:56px;padding:12px;box-shadow:0 40px 80px rgba(30,20,50,.35),0 0 0 2px rgba(255,255,255,.08) inset}
+.screen{position:relative;height:100%;background:var(--app);border-radius:46px;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0;font-weight:500;font-size:.95rem;height:44px}
+.island{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:var(--bezel);border-radius:20px}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 20px 120px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+@media (max-width:719px){
+  .stage{padding:0}
+  .phone{width:100%;height:100%;max-height:none;border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .status,.island{display:none}
+  .scroll{padding-top:12px}
+}
+
+/* top row */
+.toprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;font-weight:500;color:var(--ink)}
+.icons{display:flex;gap:8px}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--chip);display:grid;place-items:center;box-shadow:0 1px 0 var(--line)}
+.ic svg,.nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.greet{color:var(--muted);font-size:.95rem;margin-bottom:4px}
+.h1{margin-bottom:18px}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 18px;padding:2px 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;font-size:.9rem;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--app);border-color:var(--ink)}
+
+/* hero card */
+.hero{position:relative;display:block;width:100%;background:var(--card);border-radius:26px;padding:22px 22px 20px;overflow:hidden;margin-bottom:14px;min-height:230px}
+.hero .art{position:absolute;right:-30px;bottom:-30px;width:220px;height:220px;pointer-events:none}
+img.art{right:-54px;bottom:-74px;width:262px;height:262px;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(40,30,60,.26))}
+.hero h2{position:relative;max-width:60%;margin-bottom:6px}
+.hero p{position:relative;margin:0;color:var(--muted);font-size:.92rem;max-width:56%}
+.stats{position:relative;display:flex;gap:28px;margin-top:34px}
+.hero .hero-price{margin-top:10px;font-size:.85rem;max-width:56%}
+.stat small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
+.stat b{font-weight:300;font-size:2rem;line-height:1;letter-spacing:-.02em}
+.stat b i{font-style:normal;font-size:1rem;color:var(--muted);margin-left:3px}
+.plus{position:absolute;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--app);display:grid;place-items:center}
+.plus svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* rows */
+.rows{display:flex;flex-direction:column;gap:8px}
+.rowc{display:flex;align-items:center;gap:14px;width:100%;background:var(--chip);border-radius:18px;padding:10px 14px 10px 10px}
+.rowc.t1{background:var(--card-2)}.rowc.t2{background:var(--card-3)}.rowc.t3{background:var(--card-4)}.rowc.t0{background:var(--card)}
+.thumb{width:50px;height:50px;border-radius:14px;flex:none;background:rgba(255,255,255,.45)}
+img.thumb{background:none;object-fit:contain;border-radius:0;filter:drop-shadow(0 4px 6px rgba(40,30,60,.16))}
+.rowc .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rowc .n{font-weight:500;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowc .m{color:var(--muted);font-size:.85rem}
+.rowc .v{text-align:right;flex:none;font-size:.95rem}
+.rowc .v small{display:block;color:var(--muted);font-size:.78rem}
+.rowc.empty{border:1.5px dashed var(--line);background:none;color:var(--muted)}
+.rowc .lbl{font-size:.74rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sec h3{font-size:1.1rem;font-weight:500}
+.sec button{color:var(--muted);font-size:.9rem}
+
+/* week */
+.days{display:flex;gap:6px;margin-bottom:16px}
+.dayb{flex:1;background:var(--chip);border-radius:16px;padding:10px 0 8px;text-align:center;font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:6px}
+.dayb[aria-pressed="true"]{background:var(--ink);color:var(--app)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--good)}.dot.low{background:var(--warn)}.dot.high{background:var(--bad)}
+.dayb[aria-pressed="true"] .dot{outline:2px solid rgba(255,255,255,.25)}
+.card{background:var(--card);border-radius:26px;padding:20px 22px;margin-bottom:14px}
+.card .big{display:flex;gap:26px;align-items:flex-end}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.bar{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}
+.bar .tr{flex:1;height:5px;background:rgba(255,255,255,.5);border-radius:3px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.bar .lbl{width:28px}
+.bar .val{width:88px;text-align:right}
+.targets{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.88rem;margin:-8px 0 18px}
+.targets input{width:58px;border:0;border-bottom:1px solid var(--line);background:none;padding:2px 0;text-align:center;color:var(--ink);font-weight:500}
+.actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:12px 18px;font-weight:500;font-size:.95rem;background:var(--chip);box-shadow:0 1px 0 var(--line);display:inline-flex;align-items:center;gap:8px}
+.btn.dark{background:var(--ink);color:var(--app);box-shadow:none}
+.btn.text{background:none;box-shadow:none;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* shopping */
+.stores{display:flex;gap:8px;margin-bottom:14px}
+.storeb{flex:1;background:var(--chip);border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.storeb[aria-pressed="true"]{background:var(--ink);color:var(--app)}
+.storeb small{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.storeb[aria-pressed="true"] small{color:rgba(255,255,255,.6)}
+.storeb b{font-weight:500;font-size:1.05rem}
+.storeb .tag{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.storeb .tag.bad{color:var(--bad)}
+.storeb[aria-pressed="true"] .tag{color:inherit;opacity:.7}
+.line{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);gap:12px}
+.line .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .q{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.line .pr{width:70px;text-align:right;white-space:nowrap}
+.line.miss .pr{color:var(--bad);font-size:.85rem}
+.soft{background:var(--card-2);border-radius:20px;padding:14px 16px;font-size:.9rem;margin-top:16px}
+.cta{position:absolute;left:20px;right:20px;bottom:92px;display:flex;gap:8px;z-index:3}
+.cta .btn{flex:1;justify-content:center;box-shadow:0 10px 30px rgba(30,20,50,.25)}
+
+/* nav */
+.nav{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);border-radius:999px;padding:7px;display:flex;gap:4px;z-index:4;box-shadow:0 12px 30px rgba(20,15,35,.3)}
+.nav button{width:66px;height:46px;border-radius:999px;display:grid;place-items:center;color:rgba(255,255,255,.55)}
+.nav button[aria-selected="true"]{background:var(--app);color:var(--ink)}
+
+/* sheet */
+.backdrop{position:absolute;inset:0;background:rgba(20,15,30,.45);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;background:var(--app);border-radius:30px 30px 0 0;z-index:6;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.handle{width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
+.sh{padding:14px 22px 10px}
+.sb{overflow:auto;padding:4px 22px 18px;display:flex;flex-direction:column;gap:18px}
+.sf{padding:12px 22px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.facts{display:flex;gap:22px;margin-top:14px}
+.facts div b{font-weight:300;font-size:1.7rem;line-height:1;letter-spacing:-.02em;display:block}
+.facts div small{color:var(--muted);font-size:.78rem}
+.ing{display:grid;grid-template-columns:1fr auto;gap:0 12px}
+.ing div{padding:7px 0;border-bottom:1px solid var(--line)}
+.ing .g{color:var(--muted);text-align:right}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.lab{font-size:.78rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
+.field select{border:0;background:var(--chip);border-radius:12px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+.pick{display:flex;flex-direction:column;gap:8px}
+.sku{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.note{color:var(--muted);font-size:.85rem;margin:0}
+.callout{background:var(--card);border-radius:18px;padding:12px 14px;font-size:.9rem}
+#toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--app);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:7;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){
+  .sheet{animation:up .25s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone">
+<div class="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span aria-hidden="true">●●● ▮</span></div>
+  <div class="scroll" id="scroll">
+
+    <div class="toprow">
+      <div class="avatar">S</div>
+      <div class="icons">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg></span>
+      </div>
+    </div>
+
+    <section id="view-reseptit">
+      <div class="greet">Hei, Sulo</div>
+      <h1 class="h1">Mitä syöt<br>tänään?</h1>
+      <div class="chips" id="filters" role="group" aria-label="Ateriatyyppi"></div>
+      <div id="hero"></div>
+      <div class="sec"><h3 id="listTitle">Kaikki reseptit</h3><span class="muted" style="font-size:.85rem">prot. / €</span></div>
+      <div class="rows" id="recipeList"></div>
+    </section>
+
+    <section id="view-viikko" hidden>
+      <div class="greet">Viikkosuunnitelma</div>
+      <h1 class="h1">Sinun<br>viikkosi</h1>
+      <div class="targets">Tavoite <input id="tKcal" type="number" min="1200" max="5000" step="50" inputmode="numeric" aria-label="Kalorit päivässä"> kcal · <input id="tProt" type="number" min="50" max="400" step="5" inputmode="numeric" aria-label="Proteiini päivässä"> g prot.</div>
+      <div class="days" id="days"></div>
+      <div id="dayCard"></div>
+      <div class="rows" id="daySlots"></div>
+      <div class="actions"><button class="btn dark" id="autoFill">Täytä viikko automaattisesti</button><button class="btn text" id="clearWeek">Tyhjennä</button></div>
+    </section>
+
+    <section id="view-ostoslista" hidden>
+      <div class="greet">Koko viikko</div>
+      <h1 class="h1">Ostoskori</h1>
+      <div class="stores" id="stores"></div>
+      <div id="cartCard"></div>
+      <div id="list"></div>
+    </section>
+
+  </div>
+  <div class="cta" id="cta" hidden></div>
+  <nav class="nav" aria-label="Näkymät">
+    <button data-view="reseptit" id="tab-reseptit" aria-label="Reseptit"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7h8M8 11h6"/></svg></button>
+    <button data-view="viikko" id="tab-viikko" aria-label="Viikko"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button data-view="ostoslista" id="tab-ostoslista" aria-label="Ostoskori"><svg viewBox="0 0 24 24"><path d="M3 7h18l-1.5 11a2 2 0 0 1-2 1.7h-11a2 2 0 0 1-2-1.7z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></button>
+  </nav>
+  <div id="overlay" hidden></div>
+  <div id="toast" hidden role="status"></div>
+</div>
+</div>
+</div>
+
+<script>
+// ---------- Data ----------
+const STORES = [
+  { id:'k', name:'K-Ruoka', delivery:7.90, service:0 },
+  { id:'s', name:'S-kaupat', delivery:6.90, service:0 },
+  { id:'w', name:'Wolt Market', delivery:3.90, service:1.90 },
+];
+const ING = {
+  jauheliha:   { name:'Naudan jauheliha 10 %', kcal:176, p:20, c:0, f:10, pack:{size:400,label:'400 g'}, prices:{k:4.49,s:4.25,w:4.99} },
+  broileri:    { name:'Broilerin rintafilee', kcal:110, p:23, c:0, f:1.5, pack:{size:600,label:'600 g'}, prices:{k:8.99,s:8.49,w:9.79} },
+  kalkkuna:    { name:'Kalkkunan jauheliha', kcal:120, p:20, c:0, f:4, pack:{size:400,label:'400 g'}, prices:{k:5.49,s:5.29,w:5.99} },
+  lohi:        { name:'Lohifilee', kcal:200, p:20, c:0, f:13, pack:{size:500,label:'500 g'}, prices:{k:11.99,s:12.49,w:null} },
+  tonnikala:   { name:'Tonnikala vedessä', kcal:110, p:25, c:0, f:1, pack:{size:150,label:'150 g'}, prices:{k:1.69,s:1.59,w:1.89} },
+  muna:        { name:'Kananmuna', kcal:143, p:12.5, c:0.5, f:10, pack:{size:600,label:'10 kpl'}, prices:{k:2.89,s:2.69,w:3.19} },
+  rahka:       { name:'Maitorahka', kcal:60, p:11, c:4, f:0.2, pack:{size:500,label:'500 g'}, prices:{k:1.79,s:1.65,w:1.99} },
+  jogurtti:    { name:'Kreikkalainen jogurtti 0 %', kcal:57, p:10, c:4, f:0.2, pack:{size:400,label:'400 g'}, prices:{k:1.99,s:1.89,w:2.29} },
+  raejuusto:   { name:'Raejuusto', kcal:80, p:12, c:3, f:2, pack:{size:400,label:'400 g'}, prices:{k:2.49,s:2.29,w:2.69} },
+  maito:       { name:'Rasvaton maito', kcal:34, p:3.4, c:5, f:0.1, pack:{size:1000,label:'1 l'}, prices:{k:1.09,s:0.99,w:1.29} },
+  hera:        { name:'Heraproteiini', kcal:380, p:78, c:6, f:5, pack:{size:1000,label:'1 kg'}, prices:{k:24.90,s:22.90,w:27.90} },
+  kaura:       { name:'Kaurahiutale', kcal:370, p:13, c:58, f:7, pack:{size:1000,label:'1 kg'}, prices:{k:1.49,s:1.35,w:1.79} },
+  riisi:       { name:'Basmatiriisi', kcal:350, p:8, c:78, f:0.6, pack:{size:1000,label:'1 kg'}, prices:{k:2.99,s:2.79,w:3.29} },
+  pasta:       { name:'Täysjyväpasta', kcal:350, p:13, c:65, f:2.5, pack:{size:500,label:'500 g'}, prices:{k:1.69,s:1.59,w:1.89} },
+  ruisleipa:   { name:'Ruisleipä', kcal:230, p:8, c:43, f:1.5, pack:{size:500,label:'500 g'}, prices:{k:2.59,s:2.49,w:2.79} },
+  tortilla:    { name:'Täysjyvätortilla', kcal:300, p:9, c:50, f:7, pack:{size:320,label:'8 kpl'}, prices:{k:2.29,s:2.19,w:2.59} },
+  pavut:       { name:'Mustat pavut', kcal:90, p:6, c:12, f:0.5, pack:{size:380,label:'380 g'}, prices:{k:1.29,s:1.19,w:1.49} },
+  tomaatti:    { name:'Tomaattimurska', kcal:30, p:1.3, c:5, f:0.2, pack:{size:390,label:'390 g'}, prices:{k:0.79,s:0.75,w:0.99} },
+  mpv:         { name:'Maapähkinävoi', kcal:600, p:25, c:15, f:50, pack:{size:350,label:'350 g'}, prices:{k:3.49,s:3.29,w:3.79} },
+  oljy:        { name:'Oliiviöljy', kcal:900, p:0, c:0, f:100, pack:{size:500,label:'500 ml'}, prices:{k:5.99,s:5.49,w:6.49} },
+  peruna:      { name:'Peruna', kcal:77, p:2, c:16, f:0.1, pack:{size:2000,label:'2 kg'}, prices:{k:2.49,s:2.29,w:2.99} },
+  bataatti:    { name:'Bataatti', kcal:86, p:1.6, c:20, f:0.1, pack:{size:1000,label:'1 kg'}, prices:{k:2.99,s:2.79,w:null} },
+  banaani:     { name:'Banaani', kcal:90, p:1, c:20, f:0.3, pack:{size:1000,label:'1 kg'}, prices:{k:1.69,s:1.59,w:1.99} },
+  paprika:     { name:'Paprika', kcal:25, p:1, c:4, f:0.3, pack:{size:150,label:'kpl'}, prices:{k:0.99,s:0.89,w:1.19} },
+  kurkku:      { name:'Kurkku', kcal:12, p:0.6, c:2, f:0.1, pack:{size:400,label:'kpl'}, prices:{k:1.29,s:1.19,w:1.49} },
+  sipuli:      { name:'Sipuli', kcal:35, p:1, c:7, f:0.1, pack:{size:1000,label:'1 kg'}, prices:{k:1.29,s:1.19,w:1.49} },
+  parsakaali:  { name:'Parsakaali, pakaste', kcal:30, p:3, c:2, f:0.3, pack:{size:500,label:'500 g'}, prices:{k:1.99,s:1.79,w:2.29} },
+  mustikka:    { name:'Mustikka, pakaste', kcal:50, p:0.7, c:8, f:0.6, pack:{size:300,label:'300 g'}, prices:{k:3.29,s:2.99,w:3.49} },
+};
+const SLOTS = [
+  { id:'aamupala', name:'Aamupala' }, { id:'lounas', name:'Lounas' },
+  { id:'valipala', name:'Välipala' }, { id:'paivallinen', name:'Päivällinen' },
+];
+const MEALNAME = Object.fromEntries(SLOTS.map(s => [s.id, s.name]));
+const TINT = { aamupala:'t1', lounas:'t2', valipala:'t3', paivallinen:'t0' };
+const DAYS = ['Maanantai','Tiistai','Keskiviikko','Torstai','Perjantai','Lauantai','Sunnuntai'];
+const DAYS_S = ['Ma','Ti','Ke','To','Pe','La','Su'];
+
+const RECIPES = [
+  { id:'puuro', name:'Proteiinipuuro mustikoilla', desc:'Kaura, hera ja mustikat. Valmis kahdeksassa minuutissa.', meals:['aamupala'], time:8,
+    items:[['kaura',60],['maito',250],['hera',25],['mustikka',80]], pantry:['kaneli','suola'],
+    steps:['Keitä kaurahiutaleet maidossa 4–5 min.','Anna jäähtyä hetki ja sekoita heraproteiini joukkoon.','Lisää mustikat ja kaneli.'] },
+  { id:'munakas', name:'Munakas ja ruisleipä', desc:'Kolme munaa, paprikaa ja raejuustoa ruisleivän kanssa.', meals:['aamupala'], time:10,
+    items:[['muna',180],['paprika',75],['ruisleipa',60],['raejuusto',80]], pantry:['suola','pippuri'],
+    steps:['Kuutioi paprika ja paista pannulla 2 min.','Vatkaa munat, mausta ja kaada pannulle. Paista keskilämmöllä.','Tarjoile ruisleivän ja raejuuston kanssa.'] },
+  { id:'rahkakulho', name:'Rahkakulho', desc:'Rahkaa, banaania, kauraa ja maapähkinävoita.', meals:['aamupala','valipala'], time:3,
+    items:[['rahka',250],['banaani',120],['kaura',30],['mpv',15]], pantry:[],
+    steps:['Laita rahka kulhoon.','Viipaloi banaani päälle, lisää kaurahiutaleet ja maapähkinävoi.'] },
+  { id:'jauheliha_riisi', name:'Jauheliha-riisikulho', desc:'Jauhelihaa tomaattikastikkeessa, riisiä ja parsakaalia.', meals:['lounas','paivallinen'], time:25,
+    items:[['jauheliha',150],['riisi',80],['parsakaali',150],['sipuli',40],['tomaatti',130]], pantry:['suola','pippuri','paprikajauhe'],
+    steps:['Keitä riisi.','Ruskista jauheliha ja sipuli, lisää tomaattimurska ja mausteet. Hauduta 10 min.','Höyrytä parsakaali ja kokoa kulho.'] },
+  { id:'broileri_bataatti', name:'Broileri ja bataatti', desc:'Uunibataattia, pannulla paistettua broileria ja parsakaalia.', meals:['paivallinen'], time:35,
+    items:[['broileri',180],['bataatti',250],['parsakaali',150],['oljy',8]], pantry:['suola','currymauste'],
+    steps:['Lohko bataatti, pyöräytä öljyssä ja paahda 200 °C uunissa 25 min.','Mausta broileri ja paista pannulla 6–7 min per puoli.','Höyrytä parsakaali.'] },
+  { id:'lohi_perunat', name:'Lohi ja perunat', desc:'Rapeapintainen lohi, keitetyt perunat ja kurkkua.', meals:['paivallinen'], time:30,
+    items:[['lohi',150],['peruna',300],['kurkku',100],['oljy',5]], pantry:['suola','sitruunapippuri'],
+    steps:['Keitä perunat.','Paista lohi nahkapuoli alaspäin 4 min, käännä ja paista 2 min.','Viipaloi kurkku lisukkeeksi.'] },
+  { id:'tonnikalapasta', name:'Tonnikalapasta', desc:'Täysjyväpastaa tomaattisessa tonnikalakastikkeessa.', meals:['lounas'], time:15,
+    items:[['pasta',90],['tonnikala',150],['tomaatti',200],['sipuli',40],['oljy',5]], pantry:['valkosipuli','chili','suola'],
+    steps:['Keitä pasta.','Kuullota sipuli öljyssä, lisää tomaattimurska ja mausteet.','Sekoita valutettu tonnikala ja pasta kastikkeeseen.'] },
+  { id:'tortillat', name:'Kalkkunatortillat', desc:'Kaksi täysjyvätortillaa kalkkunalla, pavuilla ja jogurtilla.', meals:['lounas','paivallinen'], time:20,
+    items:[['kalkkuna',150],['tortilla',80],['pavut',100],['paprika',75],['jogurtti',50]], pantry:['taco-mauste'],
+    steps:['Ruskista kalkkunajauheliha, lisää pavut ja mauste.','Lämmitä tortillat.','Täytä paprikalla, lihalla ja jogurtilla.'] },
+  { id:'salaatti', name:'Broilerisalaatti', desc:'Paistettua broileria, kasviksia ja mustia papuja.', meals:['lounas'], time:15,
+    items:[['broileri',150],['kurkku',150],['paprika',75],['pavut',100],['oljy',8],['ruisleipa',30]], pantry:['suola','sitruuna'],
+    steps:['Paista broileri suikaleina.','Pilko kasvikset, sekoita pavut ja öljy joukkoon.','Tarjoile ruisleivän kanssa.'] },
+  { id:'pirtelo', name:'Proteiinipirtelö', desc:'Hera, maito, banaani ja maapähkinävoi tehosekoittimeen.', meals:['valipala'], time:3,
+    items:[['hera',30],['maito',300],['banaani',120],['mpv',10]], pantry:[],
+    steps:['Laita kaikki tehosekoittimeen ja sekoita tasaiseksi.'] },
+  { id:'raejuusto_mustikka', name:'Raejuusto ja mustikat', desc:'Kevyt välipala kahdesta aineesta.', meals:['valipala'], time:2,
+    items:[['raejuusto',200],['mustikka',100],['kaura',20]], pantry:[],
+    steps:['Sekoita kaikki kulhossa.'] },
+  { id:'jogurtti_mpv', name:'Jogurtti ja pähkinävoi', desc:'Kreikkalaista jogurttia banaanilla ja maapähkinävoilla.', meals:['valipala'], time:2,
+    items:[['jogurtti',200],['banaani',100],['mpv',15]], pantry:[],
+    steps:['Viipaloi banaani jogurtin päälle, lisää maapähkinävoi.'] },
+  { id:'mealprep', name:'Broileri-riisi meal prep', desc:'Kolmen päivän lounaat yhdellä kertaa.', meals:['lounas'], time:30,
+    items:[['broileri',160],['riisi',80],['paprika',75],['sipuli',30],['oljy',5]], pantry:['suola','paprikajauhe','valkosipuli'],
+    steps:['Keitä riisi.','Paista broileri kuutioina, lisää sipuli ja paprika loppuvaiheessa.','Jaa rasioihin, säilyy jääkaapissa 3 päivää.'] },
+  { id:'jauhelihakastike', name:'Jauhelihakastike ja pasta', desc:'Klassikko tomaattimurskalla ja täysjyväpastalla.', meals:['paivallinen'], time:25,
+    items:[['jauheliha',150],['pasta',90],['tomaatti',200],['sipuli',40]], pantry:['suola','oregano','valkosipuli'],
+    steps:['Ruskista jauheliha ja sipuli.','Lisää tomaattimurska ja mausteet, hauduta 15 min.','Keitä pasta ja tarjoile.'] },
+];
+const RBY = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+
+// ---------- State ----------
+const KEY = 'makrokori.v3';
+const DEFAULT_PLAN = [
+  { aamupala:'puuro', lounas:'jauheliha_riisi', valipala:'pirtelo', paivallinen:'broileri_bataatti' },
+  { aamupala:'munakas', lounas:'mealprep', valipala:'rahkakulho', paivallinen:'jauhelihakastike' },
+  { aamupala:'puuro', lounas:'tonnikalapasta', valipala:'raejuusto_mustikka', paivallinen:'lohi_perunat' },
+  { aamupala:'rahkakulho', lounas:'tortillat', valipala:'pirtelo', paivallinen:'jauheliha_riisi' },
+  { aamupala:'munakas', lounas:'salaatti', valipala:'jogurtti_mpv', paivallinen:'broileri_bataatti' },
+  { aamupala:'puuro', lounas:'mealprep', valipala:'rahkakulho', paivallinen:'tortillat' },
+  { aamupala:'munakas', lounas:'tonnikalapasta', valipala:'pirtelo', paivallinen:'lohi_perunat' },
+];
+let state = { plan: DEFAULT_PLAN.map(d => ({...d})), targets:{ kcal:2300, p:170 }, store:null, filter:'all', day:(new Date().getDay() + 6) % 7 };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.plan && s.targets) state = { ...state, ...s }; } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+// ---------- Calculations ----------
+const eur = n => n.toLocaleString('fi-FI', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' €';
+const r0 = n => Math.round(n).toLocaleString('fi-FI');
+function macros(r){ const m = { kcal:0, p:0, c:0, f:0 }; for (const [id, g] of r.items) { const i = ING[id]; m.kcal += i.kcal*g/100; m.p += i.p*g/100; m.c += i.c*g/100; m.f += i.f*g/100; } return m; }
+function portionCost(r, sid){ let t = 0; for (const [id, g] of r.items) { const i = ING[id]; const pr = i.prices[sid]; if (pr == null) return null; t += pr * g / i.pack.size; } return t; }
+function cheapestPortion(r){ return Math.min(...STORES.map(s => portionCost(r, s.id)).filter(c => c != null)); }
+function dayTotals(day){ const t = { kcal:0, p:0, n:0 }; for (const s of SLOTS) { const r = RBY[day[s.id]]; if (!r) continue; const m = macros(r); t.kcal += m.kcal; t.p += m.p; t.n++; } return t; }
+function dayStatus(t){ const T = state.targets; if (!t.n) return ''; if (t.kcal > T.kcal*1.1) return 'high'; if (t.kcal < T.kcal*0.9 || t.p < T.p*0.9) return 'low'; return 'ok'; }
+function needs(){ const n = {}; for (const d of state.plan) for (const s of SLOTS) { const r = RBY[d[s.id]]; if (!r) continue; for (const [id, g] of r.items) n[id] = (n[id] || 0) + g; } return n; }
+function pantryNeeds(){ const set = new Set(); for (const d of state.plan) for (const s of SLOTS) { const r = RBY[d[s.id]]; if (r) r.pantry.forEach(p => set.add(p)); } return [...set]; }
+function storeQuote(store, need){
+  const items = []; let goods = 0, missing = 0;
+  for (const id of Object.keys(need)) { const i = ING[id]; const pr = i.prices[store.id];
+    if (pr == null) { items.push({ id, packs:0, cost:0, missing:true }); missing++; continue; }
+    const packs = Math.ceil(need[id] / i.pack.size); const cost = packs * pr; items.push({ id, packs, cost }); goods += cost; }
+  const fees = store.delivery + store.service;
+  return { store, items, goods, fees, total: goods + fees, missing };
+}
+function quotes(){ const need = needs(); const q = STORES.map(s => storeQuote(s, need)); q.sort((a, b) => (a.missing - b.missing) || (a.total - b.total)); return { need, q }; }
+function splitInsight(need){
+  let goods = 0; const used = new Set();
+  for (const id of Object.keys(need)) { const i = ING[id]; let best = null;
+    for (const s of STORES) { const pr = i.prices[s.id]; if (pr == null) continue; const c = Math.ceil(need[id] / i.pack.size) * pr; if (best == null || c < best.c) best = { c, s:s.id }; }
+    if (best) { goods += best.c; used.add(best.s); } }
+  let fees = 0; for (const s of STORES) if (used.has(s.id)) fees += s.delivery + s.service;
+  return { goods, fees, total: goods + fees, stores: used.size };
+}
+
+// ---------- Generative art (stands in for photos) ----------
+const PAL = { aamupala:['#F6D3DB','#E9A7B9','#FBEDF0'], lounas:['#C9E0D2','#93C2AE','#E6F1EA'], valipala:['#EEDDB4','#D8B877','#F8EFDA'], paivallinen:['#D3C8E8','#A896D1','#EBE5F5'] };
+function hash(s){ let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function drawArt(cv){
+  const r = RBY[cv.dataset.art]; if (!r) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), size = +cv.dataset.size;
+  cv.width = size * dpr; cv.height = size * dpr; cv.style.width = size + 'px'; cv.style.height = size + 'px';
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const pal = PAL[r.meals[0]], rand = rng(hash(r.id)), W = size;
+  const shapes = 3 + Math.floor(rand() * 2);
+  for (let i = 0; i < shapes; i++) {
+    const cx = W * (0.3 + rand() * 0.4), cy = W * (0.3 + rand() * 0.4);
+    const rx = W * (0.16 + rand() * 0.18), ry = rx * (0.55 + rand() * 0.6), rot = rand() * Math.PI;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(40,30,60,.22)'; ctx.shadowBlur = W * 0.09; ctx.shadowOffsetY = W * 0.035;
+    const g = ctx.createRadialGradient(-rx * 0.45, -ry * 0.55, rx * 0.05, 0, 0, Math.max(rx, ry) * 1.25);
+    g.addColorStop(0, pal[2]); g.addColorStop(0.45, pal[0]); g.addColorStop(1, pal[1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // one glossy sphere accent
+  const sx = W * (0.55 + rand() * 0.25), sy = W * (0.55 + rand() * 0.25), sr = W * (0.07 + rand() * 0.05);
+  const g2 = ctx.createRadialGradient(sx - sr * 0.4, sy - sr * 0.45, sr * 0.05, sx, sy, sr * 1.2);
+  g2.addColorStop(0, '#FFFFFF'); g2.addColorStop(0.5, pal[0]); g2.addColorStop(1, pal[1]);
+  ctx.shadowColor = 'rgba(40,30,60,.2)'; ctx.shadowBlur = W * 0.06; ctx.shadowOffsetY = W * 0.02;
+  ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+}
+function paintArt(root){ (root || document).querySelectorAll('canvas[data-art]').forEach(drawArt); }
+const IMG = Object.fromEntries(RECIPES.map(r => [r.id, 'img/' + r.id + '.png']));
+const art = (id, size, cls) => IMG[id]
+  ? `<img class="${cls || 'thumb'}" src="${IMG[id]}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`
+  : `<canvas class="${cls || 'thumb'}" data-art="${id}" data-size="${size}" aria-hidden="true"></canvas>`;
+
+// ---------- Rendering ----------
+const $ = s => document.querySelector(s);
+const plusIcon = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+
+function renderRecipes(){
+  const opts = [['all','Kaikki'], ...SLOTS.map(s => [s.id, s.name])];
+  $('#filters').innerHTML = opts.map(([id, n]) => `<button class="chip" aria-pressed="${state.filter===id}" data-filter="${id}">${n}</button>`).join('');
+  const list = RECIPES.filter(r => state.filter === 'all' || r.meals.includes(state.filter))
+    .map(r => ({ r, m: macros(r), cost: cheapestPortion(r) }))
+    .sort((a, b) => (b.m.p / b.cost) - (a.m.p / a.cost));
+  const top = list[0];
+  $('#hero').innerHTML = `
+    <button class="hero" data-recipe="${top.r.id}" aria-label="${top.r.name}">
+      ${art(top.r.id, 220, 'art')}
+      <h2>${top.r.name}</h2>
+      <p>${top.r.desc}</p>
+      <div class="stats">
+        <div class="stat"><small>kcal</small><b>${r0(top.m.kcal)}</b></div>
+        <div class="stat"><small>Proteiini</small><b>${r0(top.m.p)}<i>g</i></b></div>
+      </div>
+      <p class="hero-price">Ainekset ${eur(top.cost)} · ${top.r.time} min</p>
+      <span class="plus" aria-hidden="true">${plusIcon}</span>
+    </button>`;
+  $('#listTitle').textContent = state.filter === 'all' ? 'Kaikki reseptit' : MEALNAME[state.filter];
+  $('#recipeList').innerHTML = list.slice(1).map(({ r, m, cost }) => `
+    <button class="rowc ${TINT[r.meals[0]]}" data-recipe="${r.id}">
+      ${art(r.id, 50)}
+      <span class="txt"><span class="n">${r.name}</span><span class="m">${r0(m.kcal)} kcal · ${r0(m.p)} g prot.</span></span>
+      <span class="v num">${eur(cost)}<small>${r.time} min</small></span>
+    </button>`).join('');
+  paintArt($('#view-reseptit'));
+}
+
+function renderWeek(){
+  const T = state.targets;
+  $('#days').innerHTML = state.plan.map((d, i) => { const st = dayStatus(dayTotals(d)); return `<button class="dayb" data-day="${i}" aria-pressed="${i === state.day}"><span>${DAYS_S[i]}</span><span class="dot ${st}"></span></button>`; }).join('');
+  const day = state.plan[state.day], t = dayTotals(day);
+  const { q } = quotes();
+  $('#dayCard').innerHTML = `
+    <div class="card">
+      <div class="greet">${DAYS[state.day]}</div>
+      <div class="big">
+        <div class="stat"><b>${r0(t.kcal)}</b><small>kcal</small></div>
+        <div class="stat"><b>${r0(t.p)}<i>g</i></b><small>proteiinia</small></div>
+      </div>
+      <div class="bars">
+        <div class="bar"><span class="lbl">kcal</span><div class="tr"><i style="width:${Math.min(100, t.kcal / T.kcal * 100)}%"></i></div><span class="val num">${r0(T.kcal - t.kcal) === '0' ? 'tavoitteessa' : (t.kcal < T.kcal ? '−' : '+') + r0(Math.abs(T.kcal - t.kcal))}</span></div>
+        <div class="bar"><span class="lbl">prot.</span><div class="tr"><i style="width:${Math.min(100, t.p / T.p * 100)}%"></i></div><span class="val num">${t.p >= T.p ? 'tavoitteessa' : '−' + r0(T.p - t.p) + ' g'}</span></div>
+      </div>
+    </div>`;
+  $('#daySlots').innerHTML = SLOTS.map(s => {
+    const r = RBY[day[s.id]];
+    if (!r) return `<button class="rowc empty" data-pickslot="${s.id}"><span class="thumb" style="background:none"></span><span class="txt"><span class="lbl">${s.name}</span><span class="n">+ Valitse</span></span></button>`;
+    const m = macros(r);
+    return `<button class="rowc ${TINT[s.id]}" data-pickslot="${s.id}">${art(r.id, 50)}<span class="txt"><span class="lbl">${s.name}</span><span class="n">${r.name}</span></span><span class="v num">${r0(m.kcal)}<small>${r0(m.p)} g prot.</small></span></button>`;
+  }).join('');
+  paintArt($('#view-viikko'));
+}
+
+function autoFill(){
+  const T = state.targets;
+  const byMeal = Object.fromEntries(SLOTS.map(s => [s.id, RECIPES.filter(r => r.meals.includes(s.id))]));
+  state.plan = state.plan.map(() => {
+    let best = null, bestScore = Infinity;
+    for (let i = 0; i < 80; i++) {
+      const d = {}; for (const s of SLOTS) { const o = byMeal[s.id]; d[s.id] = o[Math.floor(Math.random() * o.length)].id; }
+      const t = dayTotals(d);
+      const score = Math.abs(t.kcal - T.kcal) / T.kcal + Math.max(0, T.p - t.p) / T.p * 2 + Math.abs(t.p - T.p) / T.p * 0.5;
+      if (score < bestScore) { bestScore = score; best = d; }
+    }
+    return best;
+  });
+  save(); renderAll(); toast('Viikko täytetty tavoitteiden mukaan');
+}
+
+function renderShopping(){
+  const { need, q } = quotes();
+  const ids = Object.keys(need);
+  if (!state.store || !q.find(x => x.store.id === state.store)) state.store = q[0].store.id;
+  const sel = q.find(x => x.store.id === state.store);
+  $('#stores').innerHTML = q.map((x, i) => `
+    <button class="storeb" data-store="${x.store.id}" aria-pressed="${x.store.id === state.store}">
+      <small>${x.store.name}</small><b class="num">${eur(x.total)}</b>
+      ${i === 0 && !x.missing ? '<span class="tag">halvin</span>' : x.missing ? `<span class="tag bad">${x.missing} puuttuu</span>` : '<span class="tag">&nbsp;</span>'}
+    </button>`).join('');
+  if (!ids.length) {
+    $('#cartCard').innerHTML = `<div class="card"><p class="note">Viikko on tyhjä. Lisää reseptejä, niin kori koostuu tähän.</p></div>`;
+    $('#list').innerHTML = ''; $('#cta').hidden = true; return;
+  }
+  const tot = state.plan.map(dayTotals), weekP = tot.reduce((a, t) => a + t.p, 0);
+  $('#cartCard').innerHTML = `
+    <div class="card">
+      <div class="greet">${sel.store.name} · ${ids.length} tuotetta</div>
+      <div class="big">
+        <div class="stat"><b>${sel.total.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})}<i>€</i></b><small>yhteensä, toimitus ${eur(sel.fees)}</small></div>
+      </div>
+      <div class="bars">
+        <div class="bar"><span>${eur(sel.total / 7)} / päivä</span><span>·</span><span>${(weekP / sel.total).toLocaleString('fi-FI',{maximumFractionDigits:1})} g proteiinia / €</span></div>
+      </div>
+    </div>`;
+  const items = [...sel.items].sort((a, b) => (a.missing - b.missing) || (b.cost - a.cost));
+  const pantry = pantryNeeds();
+  const split = splitInsight(need), delta = split.total - q[0].total;
+  $('#list').innerHTML = items.map(it => { const i = ING[it.id]; return it.missing
+      ? `<div class="line miss"><span class="n muted">${i.name}</span><span class="pr">ei valikoimassa</span></div>`
+      : `<div class="line"><span class="n">${i.name}</span><span class="q">${it.packs} × ${i.pack.label}</span><span class="pr num">${eur(it.cost)}</span></div>`; }).join('') +
+    (pantry.length ? `<p class="note" style="margin-top:12px">Kotoa: ${pantry.join(', ')}</p>` : '') +
+    `<div class="soft">${delta >= 0
+      ? `Tuotteiden pilkkominen ${split.stores} kauppaan maksaisi <b>${eur(delta)} enemmän</b> toimitusmaksujen takia.`
+      : `Pilkkomalla ${split.stores} kauppaan säästäisit <b>${eur(-delta)}</b>.`} Hinnat ovat demon esimerkkejä.</div>`;
+  $('#cta').innerHTML = `<button class="btn dark" id="toCart">Vie koriin · ${sel.store.name}</button><button class="btn" id="copyList" aria-label="Kopioi lista" style="flex:0 0 auto">Kopioi</button>`;
+  $('#cta').hidden = currentView !== 'ostoslista';
+}
+
+// ---------- Sheets ----------
+const overlay = $('#overlay');
+function closeOverlay(){ overlay.hidden = true; overlay.innerHTML = ''; }
+function openSheet(html){
+  overlay.innerHTML = `<div class="backdrop" data-close></div><div class="sheet" role="dialog" aria-modal="true"><div class="handle"></div>${html}</div>`;
+  overlay.hidden = false; paintArt(overlay);
+  const f = overlay.querySelector('button'); if (f) f.focus();
+}
+function openRecipe(id){
+  const r = RBY[id], m = macros(r);
+  openSheet(`
+    <div class="sh"><div class="greet">${r.meals.map(x => MEALNAME[x]).join(' · ')} · ${r.time} min</div><h2>${r.name}</h2>
+      <div class="facts"><div><b>${r0(m.kcal)}</b><small>kcal</small></div><div><b>${r0(m.p)} g</b><small>proteiini</small></div><div><b>${r0(m.c)} g</b><small>hiilihydr.</small></div><div><b>${r0(m.f)} g</b><small>rasva</small></div></div></div>
+    <div class="sb">
+      <div><div class="lab">Ainekset</div><div class="ing">${r.items.map(([id, g]) => `<div>${ING[id].name}</div><div class="g num">${g} g</div>`).join('')}</div>${r.pantry.length ? `<p class="note" style="margin-top:8px">Kotoa: ${r.pantry.join(', ')}</p>` : ''}</div>
+      <div><div class="lab">Valmistus</div><ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
+      <p class="note">Ainekset: ${STORES.map(s => { const c = portionCost(r, s.id); return `${s.name} ${c == null ? '–' : eur(c)}`; }).join(' · ')}</p>
+    </div>
+    <div class="sf">
+      <label class="field">Päivä<select id="addDay">${DAYS.map((d, i) => `<option value="${i}" ${i === state.day ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+      <label class="field">Ateria<select id="addSlot">${SLOTS.filter(s => r.meals.includes(s.id)).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+      <button class="btn dark" data-add="${r.id}">Lisää viikkoon</button>
+    </div>`);
+}
+function openPicker(di, slotId){
+  const cur = state.plan[di][slotId];
+  const opts = RECIPES.filter(r => r.meals.includes(slotId));
+  openSheet(`
+    <div class="sh"><div class="greet">${DAYS[di]}</div><h2>${MEALNAME[slotId]}</h2></div>
+    <div class="sb"><div class="pick">${opts.map(r => { const m = macros(r); return `<button class="rowc ${r.id === cur ? TINT[slotId] : ''}" data-pick="${r.id}" data-day="${di}" data-slot="${slotId}">${art(r.id, 50)}<span class="txt"><span class="n">${r.name}</span><span class="m">${r0(m.kcal)} kcal · ${r0(m.p)} g prot.</span></span>${r.id === cur ? '<span class="v">✓</span>' : ''}</button>`; }).join('')}</div></div>
+    ${cur ? `<div class="sf"><button class="btn text" data-remove data-day="${di}" data-slot="${slotId}">Poista ateria</button></div>` : ''}`);
+}
+function openCart(){
+  const { q } = quotes(); const sel = q.find(x => x.store.id === state.store);
+  const items = sel.items.filter(i => !i.missing);
+  openSheet(`
+    <div class="sh"><div class="greet">${sel.store.name}</div><h2>Vienti koriin</h2></div>
+    <div class="sb">
+      <div class="callout">Demo pysähtyy tähän. Oikeassa sovelluksessa tämä avaisi kaupan omilla tunnuksillasi, lisäisi ${items.length} tuotetta koriin ja jättäisi maksun sinulle.</div>
+      <div>${items.map(i => `<div class="sku"><span>${i.packs} × ${ING[i.id].name} ${ING[i.id].pack.label}</span><span class="num">${eur(i.cost)}</span></div>`).join('')}
+      <div class="sku"><span>Toimitus</span><span class="num">${eur(sel.fees)}</span></div>
+      <div class="sku" style="font-weight:500;border:0"><span>Yhteensä</span><span class="num">${eur(sel.total)}</span></div></div>
+    </div>
+    <div class="sf"><button class="btn dark" data-close>Selvä</button><button class="btn" id="copyList2">Kopioi lista</button></div>`);
+}
+function listText(){
+  const { q } = quotes(); const sel = q.find(x => x.store.id === state.store);
+  return [`Ostoslista · ${sel.store.name}`, ...sel.items.map(i => i.missing ? `- ${ING[i.id].name}: ei valikoimassa` : `- ${i.packs} × ${ING[i.id].name} ${ING[i.id].pack.label}`), `Yhteensä ${eur(sel.total)}`].join('\n');
+}
+function copyList(){
+  const text = listText();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Lista kopioitu')).catch(() => fallbackCopy(text));
+  else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Lista kopioitu'); } catch (e) { toast('Kopiointi ei onnistunut tässä näkymässä'); }
+  document.body.removeChild(ta);
+}
+let toastTimer;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200); }
+
+// ---------- Views ----------
+const VIEWS = ['reseptit', 'viikko', 'ostoslista'];
+let currentView = 'reseptit';
+function showView(v){
+  if (!VIEWS.includes(v)) v = 'reseptit';
+  currentView = v;
+  for (const x of VIEWS) { $('#view-' + x).hidden = x !== v; $('#tab-' + x).setAttribute('aria-selected', x === v); }
+  $('#cta').hidden = v !== 'ostoslista' || !Object.keys(needs()).length;
+  try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) {}
+  $('#scroll').scrollTo({ top: 0 });
+}
+function renderAll(){ renderRecipes(); renderWeek(); renderShopping(); }
+
+// ---------- Events ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-view],[data-filter],[data-recipe],[data-store],[data-close],[data-add],[data-pick],[data-remove],[data-pickslot],[data-day].dayb,#autoFill,#clearWeek,#toCart,#copyList,#copyList2');
+  if (!t) return;
+  if (t.dataset.view) return showView(t.dataset.view);
+  if (t.dataset.filter) { state.filter = t.dataset.filter; save(); return renderRecipes(); }
+  if (t.dataset.recipe) return openRecipe(t.dataset.recipe);
+  if (t.dataset.store) { state.store = t.dataset.store; save(); return renderShopping(); }
+  if (t.hasAttribute('data-close')) return closeOverlay();
+  if (t.dataset.add) {
+    const di = +$('#addDay').value, slot = $('#addSlot').value;
+    state.plan[di][slot] = t.dataset.add; state.day = di; save(); renderAll(); closeOverlay();
+    return toast(`Lisätty: ${DAYS[di]}, ${MEALNAME[slot].toLowerCase()}`);
+  }
+  if (t.dataset.pick) { state.plan[+t.dataset.day][t.dataset.slot] = t.dataset.pick; save(); renderAll(); return closeOverlay(); }
+  if (t.hasAttribute('data-remove')) { state.plan[+t.dataset.day][t.dataset.slot] = null; save(); renderAll(); return closeOverlay(); }
+  if (t.dataset.pickslot) return openPicker(state.day, t.dataset.pickslot);
+  if (t.classList.contains('dayb')) { state.day = +t.dataset.day; save(); return renderWeek(); }
+  if (t.id === 'autoFill') return autoFill();
+  if (t.id === 'clearWeek') { state.plan = state.plan.map(() => ({ aamupala:null, lounas:null, valipala:null, paivallinen:null })); save(); renderAll(); return toast('Viikko tyhjennetty'); }
+  if (t.id === 'toCart') return openCart();
+  if (t.id === 'copyList' || t.id === 'copyList2') return copyList();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closeOverlay(); });
+function onTarget(){
+  const k = +$('#tKcal').value, p = +$('#tProt').value;
+  if (k >= 1200 && k <= 5000) state.targets.kcal = k;
+  if (p >= 50 && p <= 400) state.targets.p = p;
+  save(); renderWeek();
+}
+$('#tKcal').addEventListener('input', onTarget);
+$('#tProt').addEventListener('input', onTarget);
+
+// ---------- Boot ----------
+$('#tKcal').value = state.targets.kcal;
+$('#tProt').value = state.targets.p;
+renderAll();
+showView((location.hash || '#reseptit').slice(1));
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+</script>
+</body>
+</html>
